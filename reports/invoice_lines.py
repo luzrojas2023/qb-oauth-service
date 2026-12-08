@@ -2205,10 +2205,11 @@ def download_invoice_lines_excel_for_year(
 
         for r in all_lines:
             raw_name = r.get("CustomerName") or "UNKNOWN"
-            name = safe_sheet_name(raw_name)
-            by_customer[name].append(r)
+            customer_key = str(r.get("CustomerId") or raw_name)
+            by_customer[customer_key].append(r)
         
-        for customer_name, rows in by_customer.items():
+        for rows in by_customer.values():
+            customer_name = rows[0].get("CustomerName") or "UNKNOWN"
             ws = wb.create_sheet(title=unique_sheet_name(wb, customer_name))
     
             detail_rows = [detail_row_for_excel(r, include_customer=False) for r in rows]
@@ -2332,10 +2333,11 @@ def download_invoice_lines_excel_for_month(
 
         for r in all_lines:
             raw_name = r.get("CustomerName") or "UNKNOWN"
-            name = safe_sheet_name(raw_name)
-            by_customer[name].append(r)
+            customer_key = str(r.get("CustomerId") or raw_name)
+            by_customer[customer_key].append(r)
         
-        for customer_name, rows in by_customer.items():
+        for rows in by_customer.values():
+            customer_name = rows[0].get("CustomerName") or "UNKNOWN"
             ws = wb.create_sheet(title=unique_sheet_name(wb, customer_name))
     
             detail_rows = [detail_row_for_excel(r, include_customer=False) for r in rows]
@@ -2468,10 +2470,11 @@ def download_invoice_lines_excel_for_quarter(
 
         for r in all_lines:
             raw_name = r.get("CustomerName") or "UNKNOWN"
-            name = safe_sheet_name(raw_name)
-            by_customer[name].append(r)
+            customer_key = str(r.get("CustomerId") or raw_name)
+            by_customer[customer_key].append(r)
         
-        for customer_name, rows in by_customer.items():
+        for rows in by_customer.values():
+            customer_name = rows[0].get("CustomerName") or "UNKNOWN"
             ws = wb.create_sheet(title=unique_sheet_name(wb, customer_name))
     
             detail_rows = [detail_row_for_excel(r, include_customer=False) for r in rows]

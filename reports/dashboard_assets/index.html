@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IRT · Sales reports</title>
+  <link rel="stylesheet" href="/reports/dashboard/assets/dashboard.css">
+  <script src="/reports/dashboard/assets/dashboard.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/reports/dashboard"><img class="brand-mark" src="/reports/dashboard/assets/irt-logo.png" width="367" height="276" alt="International Repair Technologies LLC"><span>Sales workspace</span></a><div class="topbar-actions"><span id="signed-in-user" class="topbar-note" hidden></span><button id="sign-out" class="secondary" type="button" hidden>Sign out</button></div></header>
+  <main>
+    <div class="intro"><p class="eyebrow">REPORT CENTER</p><h1>Your sales, in perspective.</h1><p>Select a report, choose your customers and periods, and download an Excel workbook.</p></div>
+    <form id="report-form">
+      <div class="workspace">
+        <section class="panel report-panel" aria-labelledby="report-heading">
+          <div class="section-heading"><h2 id="report-heading">Choose a report</h2></div>
+          <div id="report-options"></div>
+        </section>
+        <section class="panel filter-panel" aria-labelledby="filter-heading">
+          <div class="section-heading"><h2 id="filter-heading">Set your filters</h2></div>
+          <div class="field"><label for="company">Company</label><div class="inline"><select id="company" required disabled><option value="">Loading connected companies…</option></select><button id="reload" class="secondary" type="button">Reload</button></div></div>
+          <div class="field"><label for="customer">Customer</label><select id="customer" disabled><option value="">All customers</option></select><p class="hint" id="customer-hint">Includes customers with historical invoices.</p></div>
+          <div class="field"><label for="period">Period type</label><select id="period"><option value="year">Year</option><option value="month">Month</option><option value="quarter">Quarter</option></select></div>
+          <div class="periods">
+            <fieldset id="period-a"><legend id="legend-a">Reporting period</legend><div class="period-fields"><div class="field"><label for="year-a">Year</label><input id="year-a" type="number" min="1" max="9999" step="1" required></div><div class="field month-field" hidden><label for="month-a">Month</label><select id="month-a"></select></div><div class="field quarter-field" hidden><label for="quarter-a">Quarter</label><select id="quarter-a"></select></div></div></fieldset>
+            <fieldset id="period-b" hidden disabled><legend>Period B · baseline</legend><div class="period-fields"><div class="field"><label for="year-b">Year</label><input id="year-b" type="number" min="1" max="9999" step="1" required></div><div class="field month-field" hidden><label for="month-b">Month</label><select id="month-b"></select></div><div class="field quarter-field" hidden><label for="quarter-b">Quarter</label><select id="quarter-b"></select></div></div></fieldset>
+          </div>
+          <p id="comparison-hint" class="hint" hidden>Compare any two months or quarters, including across years. Change = Period A − Period B; percentage change uses B as the baseline.</p>
+          <div class="download-box"><p class="eyebrow">YOUR DOWNLOAD</p><p id="selection-summary"></p><button id="download" class="primary" type="submit" disabled>Download Excel</button><p class="hint">Saved to your browser’s download location, usually Downloads.</p></div>
+          <p id="status" class="status" role="status" aria-live="polite"></p><a id="reconnect" href="/connect" hidden>Reconnect QuickBooks</a>
+        </section>
+      </div>
+    </form>
+    <details class="catalog"><summary>Report endpoint reference <span>16 existing endpoints · descriptions & filters</span></summary><p>All endpoints use GET and the prefix <code>/reports/invoice_lines</code>. Company (<code>realmId</code>) is required. “All customers” means omitting <code>customer_id</code>.</p><div class="table-scroll"><table><thead><tr><th>Endpoint</th><th>What it does</th><th>Filters</th><th>Existing format</th></tr></thead><tbody id="endpoint-rows"></tbody></table></div><p class="hint">The dashboard adds Excel downloads for the CSV / JSON report types. Comparisons combine all selected customers by item family; the batch report uses only customers enabled for batch reports.</p></details>
+    <footer>IRT reporting <span>Invoice sales · calendar periods · zero-amount lines excluded</span></footer>
+  </main>
+</body>
+</html>

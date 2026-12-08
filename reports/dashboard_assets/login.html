@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Sign in · IRT Report Center</title>
+  <link rel="stylesheet" href="/reports/dashboard/assets/dashboard.css">
+  <script src="/reports/dashboard/assets/login.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/login"><img class="brand-mark" src="/reports/dashboard/assets/irt-logo.png" width="367" height="276" alt="International Repair Technologies LLC"><span>Report Center</span></a></header>
+  <main class="login-shell">
+    <section class="panel login-card" aria-labelledby="login-heading">
+      <p class="eyebrow">INTERNATIONAL REPAIR TECHNOLOGIES</p>
+      <h1 id="login-heading">Sign in to Report Center</h1>
+      <p>{{MESSAGE}}</p>
+      <form id="login-form" action="/auth/login" method="post">
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" maxlength="254" required {{DISABLED}}></div>
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required {{DISABLED}}></div>
+        <button class="primary" id="sign-in" type="submit" {{DISABLED}}>Sign in</button>
+        <p id="login-status" class="status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="hint">Use your separate dashboard password. For password help, contact your administrator.</p>
+    </section>
+  </main>
+</body>
+</html>
