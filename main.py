@@ -8,22 +8,26 @@ from fastapi import FastAPI, Request
 from fastapi.responses import RedirectResponse, JSONResponse
 from dotenv import load_dotenv
 from db import get_conn
+from dashboard_auth import configure_auth
 from datetime import datetime, timedelta, timezone
 
 from reports.invoices_all import router as invoices_all_router
 from reports.invoices import router as invoices_router
 from reports.invoice_lines_all import router as invoice_lines_all_router
 from reports.invoice_lines import router as invoice_lines_router
+from reports.dashboard import router as dashboard_router
 
 from updates.invoices import router as invoice_updates_router
 
 load_dotenv()
 
 app = FastAPI()
+configure_auth(app)
 app.include_router(invoices_all_router)
 app.include_router(invoices_router)
 app.include_router(invoice_lines_all_router)
 app.include_router(invoice_lines_router)
+app.include_router(dashboard_router)
 app.include_router(invoice_updates_router)
 
 AUTHORIZE_URL = "https://appcenter.intuit.com/connect/oauth2"
