@@ -30,9 +30,10 @@ class AuthTests(unittest.TestCase):
         def private_data():
             return {"private": True}
 
-        for path in ("/reports/invoice_lines/year/2026", "/reports/invoices/year/2026", "/reports/invoices_all/year/2026", "/reports/invoice_lines_all/year/2026", "/qbo/company-info", "/auth/status", "/db-health", "/updates/invoices/123"):
+        for path in ("/reports/invoice_lines/year/2026", "/reports/invoices/year/2026", "/reports/invoices_all/year/2026", "/reports/invoice_lines_all/year/2026", "/qbo/company-info", "/auth/status", "/updates/invoices/123"):
             self.app.add_api_route(path, private_data, methods=["GET"])
         self.app.add_api_route("/health", lambda: {"ok": True}, methods=["GET"])
+        self.app.add_api_route("/db-health", lambda: {"ok": 1}, methods=["GET"])
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
         self.get_user = self.stack.enter_context(patch.object(auth.requests, "get"))
@@ -69,7 +70,7 @@ class AuthTests(unittest.TestCase):
         self.assertFalse(auth.AuthSettings("http://auth.example", "key", "https://reports.example").configured)
 
     def test_anonymous_users_cannot_access_any_data_route(self):
-        paths = ("/reports/dashboard/companies", "/reports/dashboard/customers", "/reports/dashboard/download", "/reports/invoice_lines/year/2026", "/reports/invoices/year/2026", "/reports/invoices_all/year/2026", "/reports/invoice_lines_all/year/2026", "/updates/invoices/123", "/qbo/company-info", "/auth/status", "/db-health", "/auth/me", "/openapi.json")
+        paths = ("/reports/dashboard/companies", "/reports/dashboard/customers", "/reports/dashboard/download", "/reports/invoice_lines/year/2026", "/reports/invoices/year/2026", "/reports/invoices_all/year/2026", "/reports/invoice_lines_all/year/2026", "/updates/invoices/123", "/qbo/company-info", "/auth/status", "/auth/me", "/openapi.json")
         for path in paths:
             with self.subTest(path=path):
                 status, _, body = self.request(path)
@@ -84,7 +85,7 @@ class AuthTests(unittest.TestCase):
             self.assertEqual(dict(headers)[b"location"], b"/login")
 
     def test_login_page_and_required_assets_are_public(self):
-        for path in ("/health", "/login", "/reports/dashboard/assets/dashboard.css", "/reports/dashboard/assets/login.js", "/reports/dashboard/assets/irt-logo.png"):
+        for path in ("/health", "/db-health", "/login", "/reports/dashboard/assets/dashboard.css", "/reports/dashboard/assets/login.js", "/reports/dashboard/assets/irt-logo.png"):
             status, _, body = self.request(path)
             self.assertEqual(status, 200, path)
             self.assertTrue(body)
@@ -220,6 +221,28 @@ class AuthTests(unittest.TestCase):
                 with self.subTest(path=path):
                     status, _, _ = self.request(path, app=app)
                     self.assertIn(status, (303, 401, 503))
+
+    def test_database_health_is_public_and_queries_the_database(self):
+        from main import app
+        conn = MagicMock()
+        cursor = conn.__enter__.return_value.cursor.return_value.__enter__.return_value
+        cursor.fetchone.return_value = {"ok": 1}
+        with patch("main.get_conn", return_value=conn):
+            status, headers, body = self.request("/db-health", app=app)
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body), {"ok": 1})
+        self.assertEqual(dict(headers)[b"cache-control"], b"no-store")
+        cursor.execute.assert_called_once_with("select 1 as ok;")
+        self.get_user.assert_not_called()
+
+    def test_database_health_failure_returns_only_status(self):
+        from main import app
+        with patch("main.get_conn", side_effect=RuntimeError("sensitive connection details")):
+            status, headers, body = self.request("/db-health", app=app)
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body), {"ok": False})
+        self.assertEqual(dict(headers)[b"cache-control"], b"no-store")
+        self.assertNotIn(b"sensitive connection details", body)
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ router = APIRouter(tags=["report-center-login"])
 ASSETS = Path(__file__).parent / "reports" / "dashboard_assets"
 ALLOWED_EMAILS = frozenset({"lrojas@irtaero.com", "crivera@irtaero.com"})
 PUBLIC_PATHS = frozenset({
-    "/health", "/login", "/auth/login", "/auth/logout",
+    "/health", "/db-health", "/login", "/auth/login", "/auth/logout",
     "/reports/dashboard/assets/dashboard.css",
     "/reports/dashboard/assets/login.js",
     "/reports/dashboard/assets/irt-logo.png",
