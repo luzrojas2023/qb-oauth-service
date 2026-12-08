@@ -163,7 +163,7 @@ def qbo_query_all(
             )
 
         payload = r.json() if r.content else {}
-        payload.get("QueryResponse", {})
+        q = payload.get("QueryResponse", {})
         batch = q.get("Invoice", []) or []
         results.extend(batch)
 
