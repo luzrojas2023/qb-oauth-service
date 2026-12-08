@@ -69,10 +69,15 @@ def health():
 
 @app.get("/db-health")
 def db_health():
-    with get_conn() as conn:
-        with conn.cursor() as cur:
-            cur.execute("select 1 as ok;")
-            return cur.fetchone()
+    headers = {"Cache-Control": "no-store"}
+    try:
+        with get_conn() as conn:
+            with conn.cursor() as cur:
+                cur.execute("select 1 as ok;")
+                result = cur.fetchone()
+    except Exception:
+        return JSONResponse({"ok": False}, status_code=503, headers=headers)
+    return JSONResponse(result, headers=headers)
 
 @app.get("/auth/status")
 def auth_status(realmId: str):
